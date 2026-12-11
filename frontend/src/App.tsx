@@ -1,7 +1,17 @@
+import { Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import EventsPage from './pages/EventsPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+
 const App = () => (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
-        <h1 className="text-3xl font-bold">Event Ticket Booking</h1>
-    </div>
+    <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<EventsPage />} />
+        </Route>
+    </Routes>
 );
 
 export default App;
