@@ -29,3 +29,9 @@ export interface TokenPayload {
     id: number;
     role: UserRole;
 }
+
+export interface AuthContext {
+    id: number;
+    uuid: string;
+    role: UserRole;
+}
