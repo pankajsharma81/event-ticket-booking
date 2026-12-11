@@ -12,6 +12,11 @@ type Dialog =
     | { type: 'seats'; event: EventItem }
     | null;
 
+const LOW_STOCK_THRESHOLD = 10;
+
+const seatsClass = (seats: number) =>
+    seats === 0 ? 'text-danger-600' : seats <= LOW_STOCK_THRESHOLD ? 'text-amber-600' : 'text-muted';
+
 const AdminEventsPage = () => {
     const { data: events, loading, error, setError, reload } = useApiList<EventItem>('/events');
     const [dialog, setDialog] = useState<Dialog>(null);
@@ -31,62 +36,125 @@ const AdminEventsPage = () => {
         reload();
     };
 
-    const btn = 'rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/10';
+    const actions = (ev: EventItem) => (
+        <div className="flex flex-wrap gap-2">
+            <button className="btn btn-ghost btn-sm" onClick={() => setDialog({ type: 'seats', event: ev })}>
+                + Seats
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setDialog({ type: 'form', event: ev })}>
+                Edit
+            </button>
+            <button className="btn btn-danger btn-sm" onClick={() => remove(ev)}>
+                Delete
+            </button>
+        </div>
+    );
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold">Manage events</h1>
-                    <p className="mt-1 text-slate-400">Create, edit and remove events, or add seats.</p>
+                    <h1 className="page-title">Manage events</h1>
+                    <p className="page-subtitle">Create, edit and remove events, or add seats.</p>
                 </div>
-                <button
-                    onClick={() => setDialog({ type: 'form' })}
-                    className="rounded-lg bg-indigo-500 px-4 py-2 font-semibold text-white hover:bg-indigo-400"
-                >
+                <button onClick={() => setDialog({ type: 'form' })} className="btn btn-primary w-full sm:w-auto">
                     + Add event
                 </button>
             </div>
 
-            {error && <p className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
+            {error && <p className="alert-error">{error}</p>}
 
             {loading ? (
-                <div className="h-48 animate-pulse rounded-2xl bg-slate-900" />
+                <div className="h-48 animate-pulse rounded-2xl bg-line/70" />
             ) : events.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center text-slate-400">
-                    No events yet. Add your first one.
+                <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-4 py-14 text-center sm:py-16">
+                    <p className="text-4xl" aria-hidden="true">
+                        🎪
+                    </p>
+                    <p className="mt-3 font-semibold text-ink">No events yet</p>
+                    <p className="mt-1 text-sm text-muted">Add your first one to get started.</p>
                 </div>
             ) : (
-                <ul className="space-y-3">
-                    {events.map((ev) => (
-                        <li
-                            key={ev.uuid}
-                            className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-900 p-4 md:flex-row md:items-center"
-                        >
-                            <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-xl">{CATEGORY_META[ev.category].emoji}</span>
-                                    <h3 className="font-semibold text-white">{ev.name}</h3>
-                                    <span className="text-xs text-slate-500">{ev.code}</span>
+                <>
+                    {/* Tablet / desktop: table */}
+                    <div className="card hidden overflow-hidden md:block">
+                        <table className="w-full text-left text-sm">
+                            <thead className="border-b border-line bg-subtle text-xs font-semibold uppercase tracking-wide text-muted">
+                                <tr>
+                                    <th className="px-5 py-3">Event</th>
+                                    <th className="px-3 py-3">Date</th>
+                                    <th className="px-3 py-3">Price</th>
+                                    <th className="px-3 py-3">Seats</th>
+                                    <th className="px-5 py-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-line">
+                                {events.map((ev) => (
+                                    <tr key={ev.uuid} className="transition hover:bg-subtle/60">
+                                        <td className="px-5 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <span
+                                                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xl ${CATEGORY_META[ev.category].strip}`}
+                                                >
+                                                    {CATEGORY_META[ev.category].emoji}
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <p className="truncate font-semibold text-ink">{ev.name}</p>
+                                                    <p className="truncate text-xs text-muted">
+                                                        {ev.code} · {ev.venue}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="whitespace-nowrap px-3 py-4 text-muted">
+                                            {formatDateTime(ev.event_date)}
+                                        </td>
+                                        <td className="num whitespace-nowrap px-3 py-4 font-semibold text-ink">
+                                            {formatPrice(ev.ticket_price)}
+                                        </td>
+                                        <td
+                                            className={`num whitespace-nowrap px-3 py-4 font-medium ${seatsClass(ev.seats_available)}`}
+                                        >
+                                            {ev.seats_available}
+                                        </td>
+                                        <td className="px-5 py-4">
+                                            <div className="flex justify-end">{actions(ev)}</div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Mobile: cards */}
+                    <ul className="space-y-3 md:hidden">
+                        {events.map((ev) => (
+                            <li key={ev.uuid} className="card flex flex-col gap-3 p-4">
+                                <div className="flex items-start gap-3">
+                                    <span
+                                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-2xl ${CATEGORY_META[ev.category].strip}`}
+                                    >
+                                        {CATEGORY_META[ev.category].emoji}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <h3 className="line-clamp-2 text-base font-semibold">{ev.name}</h3>
+                                        <p className="text-xs text-faint">{ev.code}</p>
+                                        <p className="mt-1 break-words text-sm text-muted">
+                                            {ev.venue} · {formatDateTime(ev.event_date)}
+                                        </p>
+                                    </div>
                                 </div>
-                                <p className="mt-1 text-sm text-slate-400">
-                                    {ev.venue} · {formatDateTime(ev.event_date)}
-                                </p>
-                            </div>
-                            <div className="text-sm text-slate-300 md:text-right">
-                                <p className="font-semibold text-white">{formatPrice(ev.ticket_price)}</p>
-                                <p className={ev.seats_available === 0 ? 'text-red-400' : 'text-slate-400'}>
-                                    {ev.seats_available} seats
-                                </p>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                                <button className={btn} onClick={() => setDialog({ type: 'seats', event: ev })}>+ Seats</button>
-                                <button className={btn} onClick={() => setDialog({ type: 'form', event: ev })}>Edit</button>
-                                <button className={`${btn} !border-red-400/40 !text-red-300`} onClick={() => remove(ev)}>Delete</button>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
+                                <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
+                                    <p className="num font-semibold text-ink">{formatPrice(ev.ticket_price)}</p>
+                                    <p className={`num text-sm font-medium ${seatsClass(ev.seats_available)}`}>
+                                        {ev.seats_available} seats
+                                    </p>
+                                </div>
+                                {actions(ev)}
+                            </li>
+                        ))}
+                    </ul>
+                </>
             )}
 
             {dialog?.type === 'form' && (

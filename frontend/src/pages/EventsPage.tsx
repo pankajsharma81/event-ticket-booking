@@ -7,6 +7,8 @@ import { buildQuery, EMPTY_FILTERS } from '../lib/eventQuery';
 import type { EventFilters as Filters } from '../lib/eventQuery';
 import type { EventItem } from '../types';
 
+const gridClass = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4 sm:gap-5';
+
 const EventsPage = () => {
     const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
     const [events, setEvents] = useState<EventItem[]>([]);
@@ -47,37 +49,45 @@ const EventsPage = () => {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
             <div>
-                <h1 className="text-3xl font-bold">Upcoming events</h1>
-                <p className="mt-1 text-slate-400">Find something great and book your tickets.</p>
+                <h1 className="page-title">Upcoming events</h1>
+                <p className="page-subtitle">Concerts, conferences, sports and theatre. Pick one and book.</p>
             </div>
 
             <EventFilters filters={filters} onChange={setFilters} />
 
             {notice && (
-                <div className="flex items-center justify-between rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
-                    <span>{notice}</span>
-                    <button onClick={() => setNotice('')} className="text-emerald-300 hover:text-white">
+                <div role="status" className="alert-success flex items-start justify-between gap-3">
+                    <span className="min-w-0 break-words">{notice}</span>
+                    <button
+                        onClick={() => setNotice('')}
+                        aria-label="Dismiss"
+                        className="-my-1 -mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-success-600/10"
+                    >
                         ✕
                     </button>
                 </div>
             )}
 
-            {error && <p className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
+            {error && <p className="alert-error">{error}</p>}
 
             {loading ? (
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className={gridClass}>
                     {[1, 2, 3].map((n) => (
-                        <div key={n} className="h-64 animate-pulse rounded-2xl bg-slate-900" />
+                        <div key={n} className="h-80 animate-pulse rounded-2xl bg-line/70" />
                     ))}
                 </div>
             ) : events.length === 0 && !error ? (
-                <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center text-slate-400">
-                    No events found. Try changing your filters.
+                <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-4 py-14 text-center sm:py-16">
+                    <p className="text-4xl" aria-hidden="true">
+                        🎭
+                    </p>
+                    <p className="mt-3 font-semibold text-ink">No events match</p>
+                    <p className="mt-1 text-sm text-muted">Clear a filter or try a different search.</p>
                 </div>
             ) : (
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className={gridClass}>
                     {events.map((event) => (
                         <EventCard
                             key={event.uuid}
@@ -91,9 +101,7 @@ const EventsPage = () => {
                 </div>
             )}
 
-            {selected && (
-                <BookModal event={selected} onClose={() => setSelected(null)} onBooked={handleBooked} />
-            )}
+            {selected && <BookModal event={selected} onClose={() => setSelected(null)} onBooked={handleBooked} />}
         </div>
     );
 };

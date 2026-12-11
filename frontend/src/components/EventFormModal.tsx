@@ -66,12 +66,8 @@ export const EventFormModal = ({ event, onClose, onSaved }: EventFormModalProps)
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Event code" value={form.code} onChange={set('code')} required placeholder="CON-001" />
                     <label className="block">
-                        <span className="mb-1 block text-sm font-medium text-slate-300">Category</span>
-                        <select
-                            value={form.category}
-                            onChange={set('category')}
-                            className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                        >
+                        <span className="mb-1.5 block text-sm font-medium text-ink">Category</span>
+                        <select value={form.category} onChange={set('category')} className="input">
                             {CATEGORIES.map((c) => (
                                 <option key={c} value={c}>
                                     {CATEGORY_META[c].label}
@@ -88,13 +84,17 @@ export const EventFormModal = ({ event, onClose, onSaved }: EventFormModalProps)
                     <Field label="Seats" type="number" min="1" step="1" value={form.seats_available} onChange={set('seats_available')} required />
                 </div>
 
-                {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
+                {error && (
+                    <p role="alert" className="alert-error">
+                        {error}
+                    </p>
+                )}
 
-                <div className="flex gap-3 pt-2">
-                    <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-white/10 px-4 py-2 text-slate-200 hover:bg-white/10">
+                <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
+                    <button type="button" onClick={onClose} className="btn btn-ghost sm:flex-1">
                         Cancel
                     </button>
-                    <button type="submit" disabled={loading} className="flex-1 rounded-lg bg-indigo-500 px-4 py-2 font-semibold text-white hover:bg-indigo-400 disabled:opacity-60">
+                    <button type="submit" disabled={loading} className="btn btn-primary sm:flex-1">
                         {loading ? 'Saving...' : event ? 'Save changes' : 'Create event'}
                     </button>
                 </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { BookingCard } from '../components/BookingCard';
 import { useApiList } from '../hooks/useApiList';
 import { api, getErrorMessage } from '../lib/api';
@@ -22,23 +23,32 @@ const MyBookingsPage = () => {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
             <div>
-                <h1 className="text-3xl font-bold">My bookings</h1>
-                <p className="mt-1 text-slate-400">Your tickets, past and present.</p>
+                <h1 className="page-title">My bookings</h1>
+                <p className="page-subtitle">Your tickets, past and present.</p>
             </div>
 
-            {error && <p className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
+            {error && <p className="alert-error">{error}</p>}
 
             {loading ? (
                 <div className="space-y-4">
                     {[1, 2, 3].map((n) => (
-                        <div key={n} className="h-28 animate-pulse rounded-2xl bg-slate-900" />
+                        <div key={n} className="h-32 animate-pulse rounded-2xl bg-line/70 sm:h-28" />
                     ))}
                 </div>
             ) : bookings.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center text-slate-400">
-                    You have no bookings yet.
+                <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong bg-surface px-4 py-14 text-center sm:py-16">
+                    <p className="text-4xl" aria-hidden="true">
+                        🎟️
+                    </p>
+                    <div>
+                        <p className="font-semibold text-ink">No bookings yet</p>
+                        <p className="mt-1 text-sm text-muted">Book your first event and it will show up here.</p>
+                    </div>
+                    <Link to="/" className="btn btn-primary">
+                        Browse events
+                    </Link>
                 </div>
             ) : (
                 <div className="space-y-4">

@@ -39,7 +39,7 @@ const LoginPage = () => {
             footer={
                 <>
                     New here?{' '}
-                    <Link to="/register" className="font-medium text-indigo-400 hover:text-indigo-300">
+                    <Link to="/register" className="font-semibold text-brand-600 hover:text-brand-700">
                         Create an account
                     </Link>
                 </>
@@ -52,6 +52,7 @@ const LoginPage = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
+                    autoComplete="email"
                     required
                 />
                 <Field
@@ -60,16 +61,11 @@ const LoginPage = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Your password"
+                    autoComplete="current-password"
                     required
                 />
-                {error && (
-                    <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>
-                )}
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full rounded-lg bg-indigo-500 px-4 py-2 font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60"
-                >
+                {error && <p className="alert-error">{error}</p>}
+                <button type="submit" disabled={loading} className="btn btn-primary w-full">
                     {loading ? 'Logging in...' : 'Log in'}
                 </button>
             </form>

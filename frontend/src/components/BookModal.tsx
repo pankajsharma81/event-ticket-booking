@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Modal } from './Modal';
 import { api, getErrorMessage } from '../lib/api';
 import { formatDateTime, formatPrice } from '../lib/format';
 import type { EventItem } from '../types';
@@ -9,18 +10,13 @@ interface BookModalProps {
     onBooked: (tickets: number) => void;
 }
 
+const stepperClass =
+    'flex h-11 w-11 items-center justify-center rounded-xl border border-line-strong bg-surface text-xl text-ink transition hover:bg-subtle active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10';
+
 export const BookModal = ({ event, onClose, onBooked }: BookModalProps) => {
     const [tickets, setTickets] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [onClose]);
 
     const total = Number(event.ticket_price) * tickets;
 
@@ -38,68 +34,61 @@ export const BookModal = ({ event, onClose, onBooked }: BookModalProps) => {
     };
 
     return (
-        <div
-            className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 px-4"
-            onClick={onClose}
-        >
-            <div
-                className="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <h2 className="text-xl font-bold text-white">{event.name}</h2>
-                <p className="mt-1 text-sm text-slate-400">
-                    {event.venue} · {formatDateTime(event.event_date)}
-                </p>
-
-                <div className="mt-6 flex items-center justify-between">
-                    <div>
-                        <p className="text-sm font-medium text-slate-300">Number of tickets</p>
-                        <p className="text-xs text-slate-500">{event.seats_available} seats available</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <button
-                            onClick={() => setTickets((t) => Math.max(1, t - 1))}
-                            disabled={tickets <= 1}
-                            className="h-9 w-9 rounded-lg bg-slate-800 text-lg text-white transition hover:bg-slate-700 disabled:opacity-40"
-                        >
-                            −
-                        </button>
-                        <span className="w-8 text-center text-lg font-semibold text-white">{tickets}</span>
-                        <button
-                            onClick={() => setTickets((t) => Math.min(event.seats_available, t + 1))}
-                            disabled={tickets >= event.seats_available}
-                            className="h-9 w-9 rounded-lg bg-slate-800 text-lg text-white transition hover:bg-slate-700 disabled:opacity-40"
-                        >
-                            +
-                        </button>
-                    </div>
+        <Modal title={event.name} subtitle={`${event.venue} · ${formatDateTime(event.event_date)}`} onClose={onClose}>
+            <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink">Number of tickets</p>
+                    <p className="text-xs text-muted">{event.seats_available} seats available</p>
                 </div>
-
-                <div className="mt-6 flex items-center justify-between rounded-lg bg-slate-800 px-4 py-3">
-                    <span className="text-sm text-slate-300">
-                        {formatPrice(event.ticket_price)} × {tickets}
-                    </span>
-                    <span className="text-lg font-bold text-white">{formatPrice(total)}</span>
-                </div>
-
-                {error && <p className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
-
-                <div className="mt-6 flex gap-3">
+                <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                     <button
-                        onClick={onClose}
-                        className="flex-1 rounded-lg border border-white/10 px-4 py-2 text-slate-200 transition hover:bg-white/10"
+                        type="button"
+                        aria-label="Fewer tickets"
+                        onClick={() => setTickets((t) => Math.max(1, t - 1))}
+                        disabled={tickets <= 1}
+                        className={stepperClass}
                     >
-                        Cancel
+                        −
                     </button>
-                    <button
-                        onClick={confirm}
-                        disabled={loading}
-                        className="flex-1 rounded-lg bg-indigo-500 px-4 py-2 font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-60"
+                    <span
+                        aria-live="polite"
+                        className="num w-8 text-center font-display text-xl font-bold text-ink"
                     >
-                        {loading ? 'Booking...' : 'Confirm booking'}
+                        {tickets}
+                    </span>
+                    <button
+                        type="button"
+                        aria-label="More tickets"
+                        onClick={() => setTickets((t) => Math.min(event.seats_available, t + 1))}
+                        disabled={tickets >= event.seats_available}
+                        className={stepperClass}
+                    >
+                        +
                     </button>
                 </div>
             </div>
-        </div>
+
+            <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3">
+                <span className="num text-sm text-muted">
+                    {formatPrice(event.ticket_price)} × {tickets}
+                </span>
+                <span className="num font-display text-2xl font-extrabold text-brand-600">{formatPrice(total)}</span>
+            </div>
+
+            {error && (
+                <p role="alert" className="alert-error mt-4">
+                    {error}
+                </p>
+            )}
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+                <button type="button" onClick={onClose} className="btn btn-ghost sm:flex-1">
+                    Cancel
+                </button>
+                <button type="button" onClick={confirm} disabled={loading} className="btn btn-primary sm:flex-1">
+                    {loading ? 'Booking...' : 'Confirm booking'}
+                </button>
+            </div>
+        </Modal>
     );
 };

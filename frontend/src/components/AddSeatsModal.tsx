@@ -33,13 +33,26 @@ export const AddSeatsModal = ({ event, onClose, onSaved }: AddSeatsModalProps) =
     return (
         <Modal title="Add seats" subtitle={`${event.name} · ${event.seats_available} seats now`} onClose={onClose}>
             <form onSubmit={submit} className="space-y-4">
-                <Field label="Seats to add" type="number" min="1" step="1" value={seats} onChange={(e) => setSeats(e.target.value)} required />
-                {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
-                <div className="flex gap-3">
-                    <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-white/10 px-4 py-2 text-slate-200 hover:bg-white/10">
+                <Field
+                    label="Seats to add"
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputMode="numeric"
+                    value={seats}
+                    onChange={(e) => setSeats(e.target.value)}
+                    required
+                />
+                {error && (
+                    <p role="alert" className="alert-error">
+                        {error}
+                    </p>
+                )}
+                <div className="flex flex-col-reverse gap-3 sm:flex-row">
+                    <button type="button" onClick={onClose} className="btn btn-ghost sm:flex-1">
                         Cancel
                     </button>
-                    <button type="submit" disabled={loading} className="flex-1 rounded-lg bg-indigo-500 px-4 py-2 font-semibold text-white hover:bg-indigo-400 disabled:opacity-60">
+                    <button type="submit" disabled={loading} className="btn btn-primary sm:flex-1">
                         {loading ? 'Adding...' : 'Add seats'}
                     </button>
                 </div>
