@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-lg px-3 py-2.5 text-sm font-medium transition md:py-2 ${
