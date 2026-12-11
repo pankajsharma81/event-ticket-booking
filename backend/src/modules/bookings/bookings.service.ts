@@ -4,10 +4,9 @@ import { EVENTS_CONSTANTS } from '../events/events.constants';
 import { EventsRepo } from '../events/events.repo';
 import { BOOKINGS_CONSTANTS } from './bookings.constants';
 import { BookingsRepo } from './bookings.repo';
+import { hasStarted } from '../../shared/utils/dateTime';
 
 const MESSAGES = BOOKINGS_CONSTANTS.MESSAGES;
-
-const hasStarted = (date: Date) => date.getTime() <= Date.now();
 
 export const BookingsService = {
     book: async (userId: number, eventUuid: string, tickets: number) => {

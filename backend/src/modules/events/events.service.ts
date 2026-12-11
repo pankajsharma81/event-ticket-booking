@@ -3,9 +3,10 @@ import { HTTP_STATUS } from '../../shared/constants';
 import { EVENTS_CONSTANTS } from './events.constants';
 import { CreateEventData, SearchEventsFilters, UpdateEventData } from './events.interface';
 import { EventsRepo } from './events.repo';
+import { hasStarted } from '../../shared/utils/dateTime';
 
 const assertFutureDate = (date: Date) => {
-    if (date.getTime() <= Date.now()) {
+    if (hasStarted(date)) {
         throw new AppError(EVENTS_CONSTANTS.MESSAGES.PAST_DATE, HTTP_STATUS.BAD_REQUEST);
     }
 };
