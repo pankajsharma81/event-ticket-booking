@@ -3,17 +3,50 @@
 > vitest run --coverage
 
 
- RUN  v5.1.2 /home/pankajsharma/Desktop/Personal/event-ticket-booking/frontend
-      Coverage enabled with v8
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/pankajsharma/Desktop/Personal/event-ticket-booking/frontend[39m
+      [2mCoverage enabled with [22m[33mv8[39m
 
-No test files found, exiting with code 1
+ [32m✓[39m src/lib/eventQuery.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/components/ProtectedRoute.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 273[2mms[22m[39m
 
-include: **/*.{test,spec}.?(c|m)[jt]s?(x)
-exclude:  **/node_modules/**, **/.git/**
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 16:41:24
+[2m   Duration [22m 5.12s[2m (environment 74%, setup 14%, tests 4%, worker 4%, import 2%, transform 1%)[22m
 
- % Coverage report from v8
-----------|---------|----------|---------|---------|-------------------
-File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
-----------|---------|----------|---------|---------|-------------------
-All files |       0 |        0 |       0 |       0 |                   
-----------|---------|----------|---------|---------|-------------------
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   13.19 |    11.28 |    6.29 |   12.46 |                   
+ src               |       0 |      100 |       0 |       0 |                   
+  App.tsx          |       0 |      100 |       0 |       0 | 10-11             
+ src/components    |     5.1 |     6.38 |    1.96 |     5.6 |                   
+  ...eatsModal.tsx |       0 |        0 |       0 |       0 | 14-43             
+  AuthLayout.tsx   |       0 |      100 |       0 |       0 | 10-38             
+  BookModal.tsx    |       0 |        0 |       0 |       0 | 14-62             
+  BookingCard.tsx  |       0 |        0 |       0 |       0 | 11-61             
+  EventCard.tsx    |       0 |        0 |       0 |       0 | 10-66             
+  EventFilters.tsx |       0 |        0 |       0 |       0 | 11-120            
+  ...FormModal.tsx |       0 |        0 |       0 |       0 | 15-72             
+  Field.tsx        |       0 |      100 |       0 |       0 | 7-8               
+  Layout.tsx       |       0 |      100 |       0 |       0 | 4-5               
+  Modal.tsx        |       0 |        0 |       0 |       0 | 11-38             
+  Navbar.tsx       |       0 |        0 |       0 |       0 | 5-76              
+  ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
+ src/context       |   57.14 |       50 |   33.33 |   57.14 |                   
+  AuthContext.tsx  |   57.14 |       50 |   33.33 |   57.14 | ...25,29,33-35,44 
+ src/hooks         |       0 |        0 |       0 |       0 |                   
+  useApiList.ts    |       0 |        0 |       0 |       0 | 4-25              
+ src/lib           |   40.25 |    42.85 |   20.83 |   38.09 |                   
+  api.ts           |    27.5 |     9.52 |   13.33 |    28.2 | ...59,63-68,72-80 
+  categories.ts    |       0 |      100 |     100 |       0 | 3-5               
+  eventQuery.ts    |   95.23 |    92.85 |     100 |     100 | 28                
+  format.ts        |       0 |      100 |       0 |       0 | 1-21              
+ src/pages         |       0 |        0 |       0 |       0 |                   
+  ...ventsPage.tsx |       0 |        0 |       0 |       0 | 15-164            
+  EventsPage.tsx   |       0 |        0 |       0 |       0 | 10-104            
+  LoginPage.tsx    |       0 |        0 |       0 |       0 | 9-62              
+  ...kingsPage.tsx |       0 |        0 |       0 |       0 | 8-56              
+  RegisterPage.tsx |       0 |        0 |       0 |       0 | 9-71              
+-------------------|---------|----------|---------|---------|-------------------

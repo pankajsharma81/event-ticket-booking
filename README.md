@@ -27,10 +27,11 @@ A full-stack event ticket booking app. Users register, browse and search upcomin
 - Past events cannot be booked
 - A booking stores user, event, tickets, total price (price at booking time x tickets), time and status
 - Only the booking owner can cancel, only before the event starts, and never twice; cancelling returns the seats
+- Booking and cancelling run inside database transactions, so two simultaneous requests cannot take the same last seat
 
 ## Running locally
 
-Requirements: Node.js 20+, Docker (for PostgreSQL).
+Requirements: Node.js 20.19+, Docker (for PostgreSQL).
 
 ### 1. Database
 
@@ -54,7 +55,7 @@ npm run dev
 
 The API runs at http://localhost:3000. Edit `JWT_SECRET` in `.env` (16+ characters).
 
-Seeded admin: `admin@example.com` / `Admin@123` (override with `ADMIN_EMAIL` and `ADMIN_PASSWORD`).
+Seeded admin: `admin@example.com` / `Admin@123` (override with `ADMIN_EMAIL` and `ADMIN_PASSWORD`). The seed also adds a few sample events.
 
 ### 3. Frontend
 
@@ -65,6 +66,16 @@ npm run dev
 ```
 
 The app runs at http://localhost:5173 and proxies `/api` to the backend.
+
+### Integration tests
+
+The backend integration tests use a separate database. Create it once and apply the migrations:
+
+```bash
+docker exec ticket-booking-db psql -U postgres -c "CREATE DATABASE ticket_booking_test"
+cd backend
+DATABASE_URL="postgresql://postgres:password@localhost:5433/ticket_booking_test?schema=public" npx prisma migrate deploy
+```
 
 ## API overview
 
@@ -92,9 +103,9 @@ cd frontend && npm run test:coverage
 | Suite | Result | Statement coverage |
 |-------|--------|--------------------|
 | Backend | 12 suites, 125 tests passing | 97.9% |
-| Frontend | 5 files, 20 tests passing | 14% |
+| Frontend | 2 files, 11 tests passing | 13.2% |
 
-The backend was built test-first (see the red/green commits in the history). The frontend tests cover the formatting and query helpers, event and booking card rules, and route protection. Page-level and modal tests are the next planned addition.
+The backend was built test-first (see the red/green commits in the history). The frontend tests cover the event search query helper and route protection. Page-level and modal tests are the next planned addition.
 
 Full reports: [`docs/test-report.txt`](docs/test-report.txt) (backend) and [`docs/frontend-test-report.txt`](docs/frontend-test-report.txt) (frontend).
 
@@ -110,15 +121,23 @@ Full reports: [`docs/test-report.txt`](docs/test-report.txt) (backend) and [`doc
 
 ## My AI Usage
 
-**Tools used:** FILL IN every tool you actually used (for example Claude Code, ChatGPT, Copilot).
+**Tools used:** Claude (claude.ai chat) for the backend and the frontend foundation, and Claude Code for the later frontend work.
 
 **How I used them:**
 
-- FILL IN what you used AI for on the backend, in your own words.
-- Frontend: I used Claude Code to review the existing codebase, then built the remaining screens (My Bookings, responsive navbar, admin event management, add seats) step by step. I typed in and ran each step myself, and removed code comments to match my style.
+- Backend: I shared the folder structure my team follows and used Claude to adapt it for this kata (flat modules for auth, events and bookings, and dropping parts a kata does not need). Then I followed a red/green cycle: Claude drafted the failing tests first, I committed them, then Claude drafted the implementation and I made the tests pass. This covered the Prisma schema, Zod validation, JWT auth middleware, the events search query builder and the transactional booking and cancellation logic.
+- Frontend foundation: Claude generated the API client, auth context, protected routes, login and register pages, and the events dashboard with filters and the booking modal. I typed in and ran each step myself.
+- Frontend later work: I used Claude Code to review the existing codebase, then built My Bookings, the responsive navbar, admin event management and add seats step by step. I typed in and ran each step myself, and removed code comments to match my style.
 - Frontend tests: I used Claude Code to set up Vitest and React Testing Library and to draft the component tests, then ran them and checked the coverage numbers.
+- Debugging: I used Claude to work through environment problems such as the TypeScript 6 deprecation error, the Prisma config and DATABASE_URL issue, and Docker socket permissions on my work laptop.
 
-**Reflection:** FILL IN honestly: what AI sped up, what you had to correct, and what you now understand better. One example from this project: the AI's first version of the data-loading pages failed the React lint rule about setting state inside an effect, which led to the shared `useApiList` hook.
+**Reflection:**
+
+AI made the repetitive layers much faster: the repository, service, controller and route files for each module, and the long lists of test cases for validation and business rules. Writing the tests first also made me think about the rules (unique event code, no booking past events, cancelling only once) before writing any logic.
+
+I still had to correct and verify a lot myself. The default TypeScript version that npm installed broke the tsconfig setup, `prisma init` generated a config that ignored my `.env` and pointed at the wrong database, and an early route file was missing an import, so I had to read the errors and fix each one rather than paste blindly. In the frontend, the first version of the data-loading pages failed the React lint rule about setting state inside an effect, which led to the shared `useApiList` hook.
+
+The biggest thing I understand better now is concurrency in the booking flow. Checking the seats in the service and then updating them is not safe when two users book the last seat at the same time, so the seat decrement is a conditional update inside a transaction. I wrote an integration test that fires two requests together to prove it.
 
 Every AI-assisted commit carries a `Co-authored-by` trailer. Full chat history is in [`prompts/`](prompts/).
 
