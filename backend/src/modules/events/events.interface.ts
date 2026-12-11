@@ -11,3 +11,13 @@ export interface CreateEventData {
 }
 
 export type UpdateEventData = Partial<CreateEventData>;
+
+export interface SearchEventsFilters {
+    name?: string;
+    venue?: string;
+    category?: EventCategory;
+    from?: Date;
+    to?: Date;
+    minPrice?: number;
+    maxPrice?: number;
+}

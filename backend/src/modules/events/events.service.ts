@@ -1,7 +1,7 @@
 import { AppError } from '../../core/errors/AppError';
 import { HTTP_STATUS } from '../../shared/constants';
 import { EVENTS_CONSTANTS } from './events.constants';
-import { CreateEventData, UpdateEventData } from './events.interface';
+import { CreateEventData, SearchEventsFilters, UpdateEventData } from './events.interface';
 import { EventsRepo } from './events.repo';
 
 const assertFutureDate = (date: Date) => {
@@ -50,4 +50,8 @@ export const EventsService = {
 
         await EventsRepo.delete(uuid);
     },
+
+    list: () => EventsRepo.findMany({}),
+
+    search: (filters: SearchEventsFilters) => EventsRepo.findMany(filters),
 };
