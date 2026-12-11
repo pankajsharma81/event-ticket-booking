@@ -1,0 +1,65 @@
+
+> backend@1.0.0 test:coverage
+> jest --coverage --runInBand
+
+PASS tests/unit/shared/dateTime.test.ts (8.044 s)
+PASS tests/integration/bookings.test.ts (6.125 s)
+PASS tests/unit/bookings/bookings.service.test.ts
+PASS tests/integration/events.test.ts
+PASS tests/unit/events/events.service.test.ts
+PASS tests/unit/events/events.addSeats.test.ts
+PASS tests/integration/auth.test.ts
+PASS tests/integration/health.test.ts
+PASS tests/unit/auth/auth.service.test.ts
+PASS tests/unit/events/events.schema.test.ts
+PASS tests/unit/middleware/authMiddleware.test.ts
+PASS tests/unit/events/events.query.test.ts
+-------------------------|---------|----------|---------|---------|-------------------
+File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------------|---------|----------|---------|---------|-------------------
+All files                |   97.91 |    92.03 |     100 |   97.83 |                   
+ config                  |   81.81 |       50 |     100 |   81.81 |                   
+  env.ts                 |      75 |       50 |     100 |      75 | 16-17             
+  prismaClient.ts        |     100 |      100 |     100 |     100 |                   
+ core/errors             |     100 |      100 |     100 |     100 |                   
+  AppError.ts            |     100 |      100 |     100 |     100 |                   
+ middleware              |      92 |    86.36 |     100 |   90.69 |                   
+  authMiddleware.ts      |     100 |      100 |     100 |     100 |                   
+  errorMiddleware.ts     |   81.81 |    78.57 |     100 |      80 | 20,24,31-32       
+ modules/auth            |     100 |      100 |     100 |     100 |                   
+  auth.constants.ts      |     100 |      100 |     100 |     100 |                   
+  auth.controller.ts     |     100 |      100 |     100 |     100 |                   
+  auth.repo.ts           |     100 |      100 |     100 |     100 |                   
+  auth.routes.ts         |     100 |      100 |     100 |     100 |                   
+  auth.schema.ts         |     100 |      100 |     100 |     100 |                   
+  auth.service.ts        |     100 |      100 |     100 |     100 |                   
+ modules/bookings        |   98.76 |    96.15 |     100 |   98.76 |                   
+  bookings.constants.ts  |     100 |      100 |     100 |     100 |                   
+  bookings.controller.ts |     100 |      100 |     100 |     100 |                   
+  bookings.repo.ts       |   93.33 |       75 |     100 |   93.33 | 48                
+  bookings.routes.ts     |     100 |      100 |     100 |     100 |                   
+  bookings.schema.ts     |     100 |      100 |     100 |     100 |                   
+  bookings.service.ts    |     100 |      100 |     100 |     100 |                   
+ modules/events          |     100 |    97.95 |     100 |     100 |                   
+  events.constants.ts    |     100 |      100 |     100 |     100 |                   
+  events.controller.ts   |     100 |      100 |     100 |     100 |                   
+  events.query.ts        |     100 |      100 |     100 |     100 |                   
+  events.repo.ts         |     100 |      100 |     100 |     100 |                   
+  events.routes.ts       |     100 |      100 |     100 |     100 |                   
+  events.schema.ts       |     100 |      100 |     100 |     100 |                   
+  events.service.ts      |     100 |    95.45 |     100 |     100 | 38                
+ routes                  |     100 |      100 |     100 |     100 |                   
+  routes.ts              |     100 |      100 |     100 |     100 |                   
+ shared/constants        |     100 |      100 |     100 |     100 |                   
+  index.ts               |     100 |      100 |     100 |     100 |                   
+ shared/utils            |     100 |       40 |     100 |     100 |                   
+  apiResponse.ts         |     100 |       25 |     100 |     100 | 7,15-16           
+  asyncWrapper.ts        |     100 |      100 |     100 |     100 |                   
+  dateTime.ts            |     100 |      100 |     100 |     100 |                   
+-------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 12 passed, 12 total
+Tests:       125 passed, 125 total
+Snapshots:   0 total
+Time:        25.121 s
+Ran all test suites.
