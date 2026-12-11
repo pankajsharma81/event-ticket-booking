@@ -1,0 +1,53 @@
+import { AppError } from '../../core/errors/AppError';
+import { HTTP_STATUS } from '../../shared/constants';
+import { EVENTS_CONSTANTS } from './events.constants';
+import { CreateEventData, UpdateEventData } from './events.interface';
+import { EventsRepo } from './events.repo';
+
+const assertFutureDate = (date: Date) => {
+    if (date.getTime() <= Date.now()) {
+        throw new AppError(EVENTS_CONSTANTS.MESSAGES.PAST_DATE, HTTP_STATUS.BAD_REQUEST);
+    }
+};
+
+export const EventsService = {
+    create: async (payload: CreateEventData) => {
+        assertFutureDate(payload.event_date);
+
+        const existing = await EventsRepo.findByCode(payload.code);
+        if (existing) {
+            throw new AppError(EVENTS_CONSTANTS.MESSAGES.CODE_EXISTS, HTTP_STATUS.CONFLICT);
+        }
+
+        return EventsRepo.create(payload);
+    },
+
+    update: async (uuid: string, payload: UpdateEventData) => {
+        const event = await EventsRepo.findByUuid(uuid);
+        if (!event) {
+            throw new AppError(EVENTS_CONSTANTS.MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+        }
+
+        if (payload.event_date) {
+            assertFutureDate(payload.event_date);
+        }
+
+        if (payload.code && payload.code !== event.code) {
+            const existing = await EventsRepo.findByCode(payload.code);
+            if (existing) {
+                throw new AppError(EVENTS_CONSTANTS.MESSAGES.CODE_EXISTS, HTTP_STATUS.CONFLICT);
+            }
+        }
+
+        return EventsRepo.update(uuid, payload);
+    },
+
+    remove: async (uuid: string) => {
+        const event = await EventsRepo.findByUuid(uuid);
+        if (!event) {
+            throw new AppError(EVENTS_CONSTANTS.MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+        }
+
+        await EventsRepo.delete(uuid);
+    },
+};
