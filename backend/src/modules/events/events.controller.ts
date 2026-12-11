@@ -2,7 +2,7 @@ import { HTTP_STATUS } from '../../shared/constants';
 import { sendSuccess } from '../../shared/utils/apiResponse';
 import { asyncWrapper } from '../../shared/utils/asyncWrapper';
 import { EVENTS_CONSTANTS } from './events.constants';
-import { createEventSchema, searchEventsSchema, updateEventSchema } from './events.schema';
+import { addSeatsSchema, createEventSchema, searchEventsSchema, updateEventSchema } from './events.schema';
 import { EventsService } from './events.service';
 
 export const EventsController = {
@@ -27,6 +27,12 @@ export const EventsController = {
         const payload = updateEventSchema.parse(req.body);
         const event = await EventsService.update(String(req.params.id), payload);
         sendSuccess(res, event, EVENTS_CONSTANTS.MESSAGES.UPDATED);
+    }),
+
+    addSeats: asyncWrapper(async (req, res) => {
+        const { seats } = addSeatsSchema.parse(req.body);
+        const event = await EventsService.addSeats(String(req.params.id), seats);
+        sendSuccess(res, event, EVENTS_CONSTANTS.MESSAGES.SEATS_ADDED);
     }),
 
     remove: asyncWrapper(async (req, res) => {

@@ -17,5 +17,11 @@ export const EventsRepo = {
 
     update: (uuid: string, data: UpdateEventData) => prisma.events.update({ where: { uuid }, data }),
 
+    addSeats: (uuid: string, seats: number) =>
+        prisma.events.update({
+            where: { uuid },
+            data: { seats_available: { increment: seats } },
+        }),
+
     delete: (uuid: string) => prisma.events.delete({ where: { uuid } }),
 };

@@ -34,3 +34,7 @@ export const searchEventsSchema = z
         message: 'minPrice must not be greater than maxPrice',
         path: ['minPrice'],
     });
+
+export const addSeatsSchema = z.object({
+    seats: z.number().int().min(1).max(1000000),
+});

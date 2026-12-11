@@ -42,6 +42,19 @@ export const EventsService = {
         return EventsRepo.update(uuid, payload);
     },
 
+    addSeats: async (uuid: string, seats: number) => {
+        if (!Number.isInteger(seats) || seats < 1) {
+            throw new AppError(EVENTS_CONSTANTS.MESSAGES.INVALID_SEATS, HTTP_STATUS.BAD_REQUEST);
+        }
+
+        const event = await EventsRepo.findByUuid(uuid);
+        if (!event) {
+            throw new AppError(EVENTS_CONSTANTS.MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+        }
+
+        return EventsRepo.addSeats(uuid, seats);
+    },
+
     remove: async (uuid: string) => {
         const event = await EventsRepo.findByUuid(uuid);
         if (!event) {

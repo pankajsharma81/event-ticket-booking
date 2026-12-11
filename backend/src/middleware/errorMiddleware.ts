@@ -24,6 +24,10 @@ export const errorMiddleware = (err: unknown, _req: Request, res: Response, _nex
         return sendError(res, RESPONSE_MESSAGES.UNAUTHORIZED, HTTP_STATUS.UNAUTHORIZED);
     }
 
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
+        return sendError(res, 'This record is referenced by other records and cannot be deleted', HTTP_STATUS.CONFLICT);
+    }
+
     console.error(err);
     return sendError(res, RESPONSE_MESSAGES.SERVER_ERROR, HTTP_STATUS.INTERNAL_SERVER_ERROR);
 };
